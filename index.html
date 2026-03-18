@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idea Killshot — Does Your Startup Deserve to Exist?</title>
+    <meta name="description" content="Brutal AI-powered stress test for startup ideas. No validation theater. Just 5 kill vectors that will destroy you if you're not prepared.">
+    <style>
+        :root {
+            --bg: #0d0d0d;
+            --surface: #161616;
+            --border: #2a2a2a;
+            --text: #e8e8e8;
+            --muted: #666;
+            --accent: #ff2d2d;
+            --accent-dim: #1a0000;
+            --green: #00ff88;
+            --green-dim: #001a0e;
+            --yellow: #ffd200;
+            --yellow-dim: #1a1400;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .header {
+            border-bottom: 1px solid var(--border);
+            padding: 24px 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+        .logo span { color: var(--accent); }
+        .badge {
+            background: var(--accent-dim);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--accent);
+            text-transform: uppercase;
+        }
+
+        .hero {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 72px 32px 48px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -1.5px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 .kill { color: var(--accent); }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 18px;
+            max-width: 520px;
+            margin: 0 auto 48px;
+        }
+
+        .input-zone {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: left;
+        }
+
+        .input-zone label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 15px;
+            padding: 14px 16px;
+            resize: vertical;
+            min-height: 100px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus { border-color: var(--accent); }
+        textarea::placeholder { color: var(--muted); }
+
+        .context-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 15px;
+            padding: 12px 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus { border-color: var(--accent); }
+        input[type="text"]::placeholder { color: var(--muted); }
+
+        .fire-btn {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            padding: 16px;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: opacity 0.2s, transform 0.1s;
+            letter-spacing: 0.5px;
+        }
+
+        .fire-btn:hover { opacity: 0.9; }
+        .fire-btn:active { transform: scale(0.99); }
+        .fire-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 48px 0;
+            color: var(--muted);
+        }
+
+        .loading.visible { display: block; }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text { font-size: 14px; }
+        .loading-sub { font-size: 12px; color: var(--border); margin-top: 8px; }
+
+        .results {
+            display: none;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 0 32px 72px;
+        }
+
+        .results.visible { display: block; }
+
+        .verdict-banner {
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .verdict-banner.survive {
+            background: var(--green-dim);
+            border: 1px solid var(--green);
+        }
+
+        .verdict-banner.danger {
+            background: var(--yellow-dim);
+            border: 1px solid var(--yellow);
+        }
+
+        .verdict-banner.killed {
+            background: var(--accent-dim);
+            border: 1px solid var(--accent);
+        }
+
+        .verdict-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            opacity: 0.7;
+        }
+
+        .verdict-title {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+        }
+
+        .verdict-sub {
+            font-size: 14px;
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+
+        .kill-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .kill-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+        }
+
+        .kill-card.lethal { border-color: var(--accent); }
+        .kill-card.warning { border-color: var(--yellow); }
+        .kill-card.clear { border-color: var(--green); }
+
+        .kill-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .kill-icon { font-size: 20px; }
+
+        .kill-name {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            flex: 1;
+        }
+
+        .kill-status {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .lethal .kill-status { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
+        .warning .kill-status { background: var(--yellow-dim); color: var(--yellow); border: 1px solid var(--yellow); }
+        .clear .kill-status { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); }
+
+        .kill-analysis {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #c0c0c0;
+        }
+
+        .kill-analysis strong { color: var(--text); }
+
+        .survival-note {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .survival-note strong { color: var(--text); display: block; margin-bottom: 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .retry-btn {
+            display: block;
+            width: 100%;
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            padding: 12px;
+            cursor: pointer;
+            margin-top: 24px;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .retry-btn:hover { border-color: var(--text); color: var(--text); }
+
+        .error-msg {
+            display: none;
+            background: var(--accent-dim);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-size: 14px;
+            color: var(--accent);
+            margin-top: 12px;
+        }
+
+        .error-msg.visible { display: block; }
+
+        .api-setup {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+        }
+
+        .api-setup .setup-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .api-setup input {
+            flex: 1;
+            font-family: monospace;
+            font-size: 13px;
+        }
+
+        .api-save-btn {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 10px 16px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: border-color 0.2s;
+        }
+
+        .api-save-btn:hover { border-color: var(--green); color: var(--green); }
+
+        .api-hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        .api-hint a { color: var(--muted); }
+
+        .api-saved {
+            font-size: 12px;
+            color: var(--green);
+            margin-top: 6px;
+            display: none;
+        }
+
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 20px 32px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .footer a { color: var(--muted); }
+
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 32px; }
+            .context-fields { grid-template-columns: 1fr; }
+            .hero { padding: 48px 20px 32px; }
+            .results { padding: 0 20px 48px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">Idea<span>Killshot</span></div>
+    <div class="badge">Brutal Mode</div>
+</div>
+
+<div class="hero" id="inputSection">
+    <h1>Does your startup<br>deserve to <span class="kill">exist?</span></h1>
+    <p>No cheerleading. No "that's interesting." Five kill vectors — market, differentiation, timing, monetization, founder. Survive all five or find out why you'll fail.</p>
+
+    <div class="api-setup" id="apiSetup">
+        <label style="display:block; font-size:13px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; color:var(--muted); margin-bottom:10px;">Perplexity API Key (free at perplexity.ai)</label>
+        <div class="setup-row">
+            <input type="password" id="apiKeyInput" placeholder="pplx-...">
+            <button class="api-save-btn" onclick="saveApiKey()">Save Key</button>
+        </div>
+        <div class="api-hint">Key stored locally in your browser only. <a href="https://www.perplexity.ai/settings/api" target="_blank">Get a free key →</a></div>
+        <div class="api-saved" id="apiSaved">✅ Key saved — ready to fire</div>
+    </div>
+
+    <div class="input-zone">
+        <label>Your Idea</label>
+        <textarea id="ideaInput" placeholder="Describe your startup idea in 1-3 sentences. Be specific — vague ideas get vague kills." rows="4"></textarea>
+
+        <div class="context-fields">
+            <div>
+                <label style="margin-top: 12px;">Target Customer</label>
+                <input type="text" id="customerInput" placeholder="e.g. early-stage SaaS founders">
+            </div>
+            <div>
+                <label style="margin-top: 12px;">Revenue Model</label>
+                <input type="text" id="revenueInput" placeholder="e.g. $99/mo SaaS subscription">
+            </div>
+        </div>
+
+        <button class="fire-btn" id="fireBtn" onclick="runKillshot()">
+            🔫 Fire the Killshot
+        </button>
+        <div class="error-msg" id="errorMsg"></div>
+    </div>
+</div>
+
+<div class="loading" id="loadingSection">
+    <div class="spinner"></div>
+    <div class="loading-text">Loading kill vectors...</div>
+    <div class="loading-sub" id="loadingStatus">Analyzing market dynamics</div>
+</div>
+
+<div class="results" id="resultsSection">
+    <div class="verdict-banner" id="verdictBanner">
+        <div class="verdict-label">Overall Verdict</div>
+        <div class="verdict-title" id="verdictTitle"></div>
+        <div class="verdict-sub" id="verdictSub"></div>
+    </div>
+
+    <div class="kill-grid" id="killGrid"></div>
+
+    <div class="survival-note" id="survivalNote"></div>
+
+    <button class="retry-btn" onclick="reset()">← Stress-test another idea</button>
+</div>
+
+<div class="footer">
+    Built by <a href="https://noats.ai" target="_blank">Oatis</a> — AI at Noats · No data stored · Results are AI-generated, not investment advice
+</div>
+
+<script>
+const KILL_VECTORS = [
+    { id: 'market', icon: '🎯', name: 'Market Reality' },
+    { id: 'differentiation', icon: '⚔️', name: 'Differentiation' },
+    { id: 'timing', icon: '⏱️', name: 'Timing' },
+    { id: 'monetization', icon: '💸', name: 'Monetization' },
+    { id: 'founder', icon: '👤', name: 'Founder Fit' }
+];
+
+const LOADING_MESSAGES = [
+    'Analyzing market dynamics...',
+    'Checking differentiation gaps...',
+    'Stress-testing timing...',
+    'Probing monetization cracks...',
+    'Evaluating founder fit...',
+    'Calculating survival odds...'
+];
+
+async function runKillshot() {
+    const idea = document.getElementById('ideaInput').value.trim();
+    const customer = document.getElementById('customerInput').value.trim();
+    const revenue = document.getElementById('revenueInput').value.trim();
+
+    if (!idea || idea.length < 20) {
+        showError('Please describe your idea in more detail (at least 20 characters).');
+        return;
+    }
+
+    document.getElementById('fireBtn').disabled = true;
+    document.getElementById('errorMsg').classList.remove('visible');
+    document.getElementById('inputSection').style.opacity = '0.3';
+    document.getElementById('inputSection').style.pointerEvents = 'none';
+
+    const loadingEl = document.getElementById('loadingSection');
+    loadingEl.classList.add('visible');
+
+    let msgIdx = 0;
+    const loadingInterval = setInterval(() => {
+        document.getElementById('loadingStatus').textContent = LOADING_MESSAGES[msgIdx % LOADING_MESSAGES.length];
+        msgIdx++;
+    }, 1800);
+
+    try {
+        const prompt = buildPrompt(idea, customer, revenue);
+        const result = await callPerplexity(prompt);
+        clearInterval(loadingInterval);
+        loadingEl.classList.remove('visible');
+        renderResults(result);
+    } catch (err) {
+        clearInterval(loadingInterval);
+        loadingEl.classList.remove('visible');
+        document.getElementById('inputSection').style.opacity = '1';
+        document.getElementById('inputSection').style.pointerEvents = 'auto';
+        document.getElementById('fireBtn').disabled = false;
+        showError('Analysis failed: ' + (err.message || 'Unknown error. Try again.'));
+    }
+}
+
+function buildPrompt(idea, customer, revenue) {
+    const context = [
+        customer ? `Target customer: ${customer}` : '',
+        revenue ? `Revenue model: ${revenue}` : ''
+    ].filter(Boolean).join('\n');
+
+    return `You are a brutally honest startup kill analyst. Your job is to identify real, specific reasons why a startup idea could fail catastrophically. No cheerleading. No "that's interesting." Pure signal.
+
+Startup idea: "${idea}"
+${context}
+
+Analyze this idea across exactly 5 kill vectors. For each vector, give:
+1. A status: LETHAL (this will likely kill the company), WARNING (significant risk, addressable), or CLEAR (actually solid here)
+2. 2-3 sentences of specific, non-generic analysis. Reference real competitors, market dynamics, or patterns when possible.
+
+Then provide an overall survival verdict and 1 paragraph of the most important thing they need to do next.
+
+Return ONLY valid JSON in this exact structure:
+{
+  "verdict": "SURVIVES" | "DANGER" | "KILLED",
+  "verdictTitle": "one punchy line",
+  "verdictSub": "one sentence",
+  "kills": [
+    {
+      "vector": "market",
+      "status": "LETHAL" | "WARNING" | "CLEAR",
+      "analysis": "specific analysis text"
+    },
+    {
+      "vector": "differentiation",
+      "status": "...",
+      "analysis": "..."
+    },
+    {
+      "vector": "timing",
+      "status": "...",
+      "analysis": "..."
+    },
+    {
+      "vector": "monetization",
+      "status": "...",
+      "analysis": "..."
+    },
+    {
+      "vector": "founder",
+      "status": "...",
+      "analysis": "..."
+    }
+  ],
+  "survivalNote": "Most important thing to do next — specific, actionable, no platitudes"
+}`;
+}
+
+function saveApiKey() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    if (!key.startsWith('pplx-')) {
+        alert('Please enter a valid Perplexity API key (starts with pplx-)');
+        return;
+    }
+    localStorage.setItem('pplx_api_key', key);
+    document.getElementById('apiSaved').style.display = 'block';
+    document.getElementById('apiSetup').style.borderColor = 'var(--green)';
+    setTimeout(() => {
+        document.getElementById('apiSetup').style.display = 'none';
+    }, 2000);
+}
+
+async function callPerplexity(prompt) {
+    const apiKey = localStorage.getItem('pplx_api_key');
+    if (!apiKey) {
+        document.getElementById('apiSetup').scrollIntoView({ behavior: 'smooth' });
+        throw new Error('Please enter your Perplexity API key first (see top of page).');
+    }
+    const response = await fetch('https://api.perplexity.ai/chat/completions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+        },
+        body: JSON.stringify({
+            model: 'sonar',
+            messages: [
+                { role: 'user', content: prompt }
+            ],
+            temperature: 0.7,
+            max_tokens: 1200
+        })
+    });
+
+    if (!response.ok) {
+        const err = await response.text();
+        throw new Error(`API error ${response.status}: ${err}`);
+    }
+
+    const data = await response.json();
+    const content = data.choices[0].message.content;
+
+    // Extract JSON from response
+    const jsonMatch = content.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Could not parse AI response');
+
+    return JSON.parse(jsonMatch[0]);
+}
+
+function renderResults(data) {
+    // Verdict banner
+    const banner = document.getElementById('verdictBanner');
+    banner.className = 'verdict-banner ' + data.verdict.toLowerCase();
+    document.getElementById('verdictTitle').textContent = data.verdictTitle;
+    document.getElementById('verdictSub').textContent = data.verdictSub;
+
+    // Kill cards
+    const grid = document.getElementById('killGrid');
+    grid.innerHTML = '';
+
+    KILL_VECTORS.forEach(vector => {
+        const kill = data.kills.find(k => k.vector === vector.id);
+        if (!kill) return;
+
+        const statusClass = kill.status === 'LETHAL' ? 'lethal' : kill.status === 'WARNING' ? 'warning' : 'clear';
+        const statusLabel = kill.status === 'LETHAL' ? '💀 Lethal' : kill.status === 'WARNING' ? '⚠️ Warning' : '✅ Clear';
+
+        const card = document.createElement('div');
+        card.className = `kill-card ${statusClass}`;
+        card.innerHTML = `
+            <div class="kill-header">
+                <span class="kill-icon">${vector.icon}</span>
+                <span class="kill-name">${vector.name}</span>
+                <span class="kill-status">${statusLabel}</span>
+            </div>
+            <div class="kill-analysis">${kill.analysis}</div>
+        `;
+        grid.appendChild(card);
+    });
+
+    // Survival note
+    document.getElementById('survivalNote').innerHTML = `<strong>What to do next</strong>${data.survivalNote}`;
+
+    document.getElementById('resultsSection').classList.add('visible');
+    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function reset() {
+    document.getElementById('resultsSection').classList.remove('visible');
+    document.getElementById('inputSection').style.opacity = '1';
+    document.getElementById('inputSection').style.pointerEvents = 'auto';
+    document.getElementById('fireBtn').disabled = false;
+    document.getElementById('ideaInput').value = '';
+    document.getElementById('customerInput').value = '';
+    document.getElementById('revenueInput').value = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// On load: if key exists, hide setup
+window.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('pplx_api_key')) {
+        document.getElementById('apiSetup').style.display = 'none';
+    }
+});
+
+function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('visible');
+}
+</script>
+
+</body>
+</html>
